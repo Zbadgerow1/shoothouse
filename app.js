@@ -409,6 +409,7 @@ function parseCSV(text) {
     return obj;
   });
 }
+function clearData() {
   if (confirm('This will permanently delete all local data. Export first if needed.')) {
     data = { firearms: [], ammo: [], rangeLogs: [] };
     saveData();
