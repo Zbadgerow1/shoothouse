@@ -71,7 +71,10 @@ function renderArmory(container) {
       </form>
     </div>
     <div class="card" style="padding:12px;">
-      <input id="armory-search" placeholder="Search firearms..." style="width:100%; margin:0;">
+      <input id="armory-search" placeholder="Search firearms..." style="width:100%; margin:0 0 8px 0;">
+      <select id="armory-filter" style="width:100%; margin:0;">
+        <option value="">All calibers</option>
+      </select>
     </div>
     <div id="firearm-list"></div>
   `;
@@ -99,19 +102,34 @@ function renderArmory(container) {
     saveData();
     e.target.reset();
     renderFirearmList();
+    updateArmoryFilter();
   };
 
   document.getElementById('armory-search').oninput = () => renderFirearmList();
+  document.getElementById('armory-filter').onchange = () => renderFirearmList();
+  updateArmoryFilter();
   renderFirearmList();
+}
+
+function updateArmoryFilter() {
+  const sel = document.getElementById('armory-filter');
+  if (!sel) return;
+  const current = sel.value;
+  const calibers = [...new Set(data.firearms.map(f => f.caliber).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">All calibers</option>' + calibers.map(c => `<option value="${c}">${c}</option>`).join('');
+  if (calibers.includes(current)) sel.value = current;
 }
 
 function renderFirearmList() {
   const list = document.getElementById('firearm-list');
   if (!list) return;
   const q = (document.getElementById('armory-search')?.value || '').toLowerCase();
-  const filtered = data.firearms.filter(f => 
-    !q || `${f.make} ${f.model} ${f.caliber}`.toLowerCase().includes(q)
-  );
+  const cal = document.getElementById('armory-filter')?.value || '';
+  const filtered = data.firearms.filter(f => {
+    const matchQ = !q || `${f.make} ${f.model} ${f.caliber} ${f.notes || ''}`.toLowerCase().includes(q);
+    const matchCal = !cal || f.caliber === cal;
+    return matchQ && matchCal;
+  });
   list.innerHTML = filtered.map(f => `
     <div class="card list-item">
       ${f.photo ? `<img src="${f.photo}" alt="">` : ''}
@@ -120,10 +138,30 @@ function renderFirearmList() {
         <small>${f.caliber} ${f.serial ? '• Serial hidden' : ''}</small>
       </div>
       <div class="actions">
+        <button onclick="editFirearm('${f.id}')" class="primary" style="margin-right:6px;">Edit</button>
         <button onclick="deleteFirearm('${f.id}')" class="danger">Delete</button>
       </div>
     </div>
-  `).join('') || `<div class="placeholder"><img src="empty-armory.jpg" alt=""><p>${q ? 'No matches.' : 'No firearms yet.<br>Add your first one above.'}</p></div>`;
+  `).join('') || `<div class="placeholder"><img src="empty-armory.jpg" alt=""><p>${q || cal ? 'No matches.' : 'No firearms yet.<br>Add your first one above.'}</p></div>`;
+}
+
+function editFirearm(id) {
+  const f = data.firearms.find(x => x.id === id);
+  if (!f) return;
+  const make = prompt('Make', f.make);
+  if (make === null) return;
+  const model = prompt('Model', f.model);
+  if (model === null) return;
+  const caliber = prompt('Caliber', f.caliber);
+  if (caliber === null) return;
+  const notes = prompt('Notes', f.notes || '');
+  f.make = make.trim() || f.make;
+  f.model = model.trim() || f.model;
+  f.caliber = caliber.trim() || f.caliber;
+  f.notes = notes;
+  saveData();
+  renderFirearmList();
+  updateArmoryFilter();
 }
 
 function deleteFirearm(id) {
@@ -152,7 +190,10 @@ function renderAmmo(container) {
       <button onclick="quickAddAmmo()" class="primary" style="flex:1;">+ Quick Add</button>
     </div>
     <div class="card" style="padding:12px;">
-      <input id="ammo-search" placeholder="Search ammo..." style="width:100%; margin:0;">
+      <input id="ammo-search" placeholder="Search ammo..." style="width:100%; margin:0 0 8px 0;">
+      <select id="ammo-filter" style="width:100%; margin:0;">
+        <option value="">All calibers</option>
+      </select>
     </div>
     <div id="ammo-list"></div>
   `;
@@ -172,9 +213,12 @@ function renderAmmo(container) {
     saveData();
     e.target.reset();
     renderAmmoList();
+    updateAmmoFilter();
   };
 
   document.getElementById('ammo-search').oninput = () => renderAmmoList();
+  document.getElementById('ammo-filter').onchange = () => renderAmmoList();
+  updateAmmoFilter();
   renderAmmoList();
 }
 
@@ -198,22 +242,54 @@ function quickAddAmmo() {
   renderAmmoList();
 }
 
+function updateAmmoFilter() {
+  const sel = document.getElementById('ammo-filter');
+  if (!sel) return;
+  const current = sel.value;
+  const calibers = [...new Set(data.ammo.map(a => a.caliber).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">All calibers</option>' + calibers.map(c => `<option value="${c}">${c}</option>`).join('');
+  if (calibers.includes(current)) sel.value = current;
+}
+
 function renderAmmoList() {
   const list = document.getElementById('ammo-list');
   if (!list) return;
   const q = (document.getElementById('ammo-search')?.value || '').toLowerCase();
-  const filtered = data.ammo.filter(a => 
-    !q || `${a.brand} ${a.caliber}`.toLowerCase().includes(q)
-  );
+  const cal = document.getElementById('ammo-filter')?.value || '';
+  const filtered = data.ammo.filter(a => {
+    const matchQ = !q || `${a.brand} ${a.caliber} ${a.grain || ''}`.toLowerCase().includes(q);
+    const matchCal = !cal || a.caliber === cal;
+    return matchQ && matchCal;
+  });
   list.innerHTML = filtered.map(a => `
     <div class="card list-item">
       <div>
         <strong>${a.brand} ${a.caliber}</strong><br>
         <small>${a.quantity} rounds ${a.grain ? '• ' + a.grain + 'gr' : ''}</small>
       </div>
-      <button onclick="deleteAmmo('${a.id}')" class="danger">Delete</button>
+      <div class="actions">
+        <button onclick="editAmmo('${a.id}')" class="primary" style="margin-right:6px;">Edit</button>
+        <button onclick="deleteAmmo('${a.id}')" class="danger">Delete</button>
+      </div>
     </div>
-  `).join('') || `<div class="placeholder"><img src="empty-ammo.jpg" alt=""><p>${q ? 'No matches.' : 'No ammo lots yet.<br>Add some above.'}</p></div>`;
+  `).join('') || `<div class="placeholder"><img src="empty-ammo.jpg" alt=""><p>${q || cal ? 'No matches.' : 'No ammo lots yet.<br>Add some above.'}</p></div>`;
+}
+
+function editAmmo(id) {
+  const a = data.ammo.find(x => x.id === id);
+  if (!a) return;
+  const brand = prompt('Brand', a.brand);
+  if (brand === null) return;
+  const caliber = prompt('Caliber', a.caliber);
+  if (caliber === null) return;
+  const quantity = prompt('Quantity', a.quantity);
+  if (quantity === null) return;
+  a.brand = brand.trim() || a.brand;
+  a.caliber = caliber.trim() || a.caliber;
+  a.quantity = parseInt(quantity) || a.quantity;
+  saveData();
+  renderAmmoList();
+  updateAmmoFilter();
 }
 
 function deleteAmmo(id) {
@@ -237,25 +313,34 @@ function renderRange(container) {
         <input name="rounds" type="number" placeholder="Rounds fired" required min="1">
         <input name="expenses" type="number" step="0.01" placeholder="Expenses">
         <textarea name="notes" placeholder="Notes" rows="2"></textarea>
+        <input name="targetPhoto" type="file" accept="image/*">
         <button type="submit" class="primary">Log Visit</button>
       </form>
     </div>
     <div id="range-list"></div>
   `;
 
-  document.getElementById('range-form').onsubmit = (e) => {
+  document.getElementById('range-form').onsubmit = async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
     const selected = Array.from(e.target.firearm.selectedOptions).map(o => o.value);
-    data.rangeLogs.push({
+    const log = {
       id: uuid(),
       date: fd.get('date'),
       location: fd.get('location'),
       firearms: selected,
       rounds: parseInt(fd.get('rounds')),
       expenses: fd.get('expenses'),
-      notes: fd.get('notes')
-    });
+      notes: fd.get('notes'),
+      targetPhoto: null
+    };
+
+    const file = fd.get('targetPhoto');
+    if (file && file.size) {
+      log.targetPhoto = await resizeImage(file);
+    }
+
+    data.rangeLogs.push(log);
     saveData();
     e.target.reset();
     renderRangeList();
@@ -269,13 +354,29 @@ function renderRangeList() {
   if (!list) return;
   list.innerHTML = data.rangeLogs.slice().reverse().map(log => `
     <div class="card list-item">
+      ${log.targetPhoto ? `<img src="${log.targetPhoto}" alt="Target" style="max-width:80px; border-radius:6px;">` : ''}
       <div>
         <strong>${log.date}</strong> — ${log.location || 'Range'}<br>
-        <small>${log.rounds} rounds</small>
+        <small>${log.rounds} rounds ${log.notes ? '• ' + log.notes.slice(0,40) : ''}</small>
       </div>
-      <button onclick="deleteRange('${log.id}')" class="danger">Delete</button>
+      <div class="actions">
+        <button onclick="editRange('${log.id}')" class="primary" style="margin-right:6px;">Edit</button>
+        <button onclick="deleteRange('${log.id}')" class="danger">Delete</button>
+      </div>
     </div>
   `).join('') || '<p class="placeholder">No range visits yet.</p>';
+}
+
+function editRange(id) {
+  const log = data.rangeLogs.find(x => x.id === id);
+  if (!log) return;
+  const location = prompt('Location', log.location || '');
+  if (location === null) return;
+  const notes = prompt('Notes', log.notes || '');
+  log.location = location;
+  log.notes = notes;
+  saveData();
+  renderRangeList();
 }
 
 function deleteRange(id) {
@@ -551,8 +652,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Expose for onclick handlers
 window.deleteFirearm = deleteFirearm;
+window.editFirearm = editFirearm;
 window.quickAddAmmo = quickAddAmmo;
+window.editAmmo = editAmmo;
 window.deleteAmmo = deleteAmmo;
+window.editRange = editRange;
 window.deleteRange = deleteRange;
 window.exportData = exportData;
 window.importData = importData;
