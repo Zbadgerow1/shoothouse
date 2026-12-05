@@ -32,6 +32,7 @@ function showView(view) {
   else if (view === 'armory') renderArmory(app);
   else if (view === 'ammo') renderAmmo(app);
   else if (view === 'range') renderRange(app);
+  else if (view === 'training') renderTraining(app);
   else if (view === 'more') renderMore(app);
 }
 
@@ -68,6 +69,9 @@ function renderArmory(container) {
         <button type="submit" class="primary">Add Firearm</button>
       </form>
     </div>
+    <div class="card" style="padding:12px;">
+      <input id="armory-search" placeholder="Search firearms..." style="width:100%; margin:0;">
+    </div>
     <div id="firearm-list"></div>
   `;
 
@@ -96,13 +100,18 @@ function renderArmory(container) {
     renderFirearmList();
   };
 
+  document.getElementById('armory-search').oninput = () => renderFirearmList();
   renderFirearmList();
 }
 
 function renderFirearmList() {
   const list = document.getElementById('firearm-list');
   if (!list) return;
-  list.innerHTML = data.firearms.map(f => `
+  const q = (document.getElementById('armory-search')?.value || '').toLowerCase();
+  const filtered = data.firearms.filter(f => 
+    !q || `${f.make} ${f.model} ${f.caliber}`.toLowerCase().includes(q)
+  );
+  list.innerHTML = filtered.map(f => `
     <div class="card list-item">
       ${f.photo ? `<img src="${f.photo}" alt="">` : ''}
       <div>
@@ -113,7 +122,7 @@ function renderFirearmList() {
         <button onclick="deleteFirearm('${f.id}')" class="danger">Delete</button>
       </div>
     </div>
-  `).join('') || `<div class="placeholder"><img src="empty-armory.jpg" alt=""><p>No firearms yet.<br>Add your first one above.</p></div>`;
+  `).join('') || `<div class="placeholder"><img src="empty-armory.jpg" alt=""><p>${q ? 'No matches.' : 'No firearms yet.<br>Add your first one above.'}</p></div>`;
 }
 
 function deleteFirearm(id) {
@@ -138,6 +147,12 @@ function renderAmmo(container) {
         <button type="submit" class="primary">Add Ammo</button>
       </form>
     </div>
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <button onclick="quickAddAmmo()" class="primary" style="flex:1;">+ Quick Add</button>
+    </div>
+    <div class="card" style="padding:12px;">
+      <input id="ammo-search" placeholder="Search ammo..." style="width:100%; margin:0;">
+    </div>
     <div id="ammo-list"></div>
   `;
 
@@ -158,13 +173,38 @@ function renderAmmo(container) {
     renderAmmoList();
   };
 
+  document.getElementById('ammo-search').oninput = () => renderAmmoList();
+  renderAmmoList();
+}
+
+function quickAddAmmo() {
+  const brand = prompt('Brand?');
+  if (!brand) return;
+  const caliber = prompt('Caliber?');
+  if (!caliber) return;
+  const quantity = prompt('Quantity?', '50');
+  if (!quantity) return;
+  data.ammo.push({
+    id: uuid(),
+    brand,
+    caliber,
+    quantity: parseInt(quantity) || 0,
+    grain: '',
+    cost: '',
+    purchaseDate: new Date().toISOString().slice(0,10)
+  });
+  saveData();
   renderAmmoList();
 }
 
 function renderAmmoList() {
   const list = document.getElementById('ammo-list');
   if (!list) return;
-  list.innerHTML = data.ammo.map(a => `
+  const q = (document.getElementById('ammo-search')?.value || '').toLowerCase();
+  const filtered = data.ammo.filter(a => 
+    !q || `${a.brand} ${a.caliber}`.toLowerCase().includes(q)
+  );
+  list.innerHTML = filtered.map(a => `
     <div class="card list-item">
       <div>
         <strong>${a.brand} ${a.caliber}</strong><br>
@@ -172,7 +212,7 @@ function renderAmmoList() {
       </div>
       <button onclick="deleteAmmo('${a.id}')" class="danger">Delete</button>
     </div>
-  `).join('') || `<div class="placeholder"><img src="empty-ammo.jpg" alt=""><p>No ammo lots yet.<br>Add some above.</p></div>`;
+  `).join('') || `<div class="placeholder"><img src="empty-ammo.jpg" alt=""><p>${q ? 'No matches.' : 'No ammo lots yet.<br>Add some above.'}</p></div>`;
 }
 
 function deleteAmmo(id) {
@@ -245,7 +285,33 @@ function deleteRange(id) {
   }
 }
 
-function renderMore(container) {
+function renderTraining(container) {
+  container.innerHTML = `
+    <div class="card">
+      <h3>Training Videos</h3>
+      <p style="font-size:0.9rem; color:#aaa; margin-bottom:12px;">Search for technique, drills, or safety videos. Opens on YouTube.</p>
+      <form id="training-form" style="display:flex; gap:8px;">
+        <input name="q" placeholder="e.g. pistol fundamentals, dry fire, reloads..." style="flex:1;">
+        <button type="submit" class="primary">Search</button>
+      </form>
+    </div>
+    <div id="training-results" class="card placeholder">
+      <p>Search above for training videos.</p>
+    </div>
+  `;
+
+  document.getElementById('training-form').onsubmit = (e) => {
+    e.preventDefault();
+    const q = e.target.q.value.trim();
+    if (!q) return;
+    const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' shooting training');
+    window.open(url, '_blank');
+    document.getElementById('training-results').innerHTML = `
+      <p>Opened YouTube search for:<br><strong>${q}</strong></p>
+      <button onclick="window.open('${url}', '_blank')" class="primary" style="margin-top:12px;">Open Again</button>
+    `;
+  };
+}
   container.innerHTML = `
     <div class="card">
       <h3>Backup & Data</h3>
@@ -451,6 +517,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Expose for onclick handlers
 window.deleteFirearm = deleteFirearm;
+window.quickAddAmmo = quickAddAmmo;
 window.deleteAmmo = deleteAmmo;
 window.deleteRange = deleteRange;
 window.exportData = exportData;
