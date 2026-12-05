@@ -287,6 +287,8 @@ function renderAmmo(container) {
         <input name="quantity" type="number" placeholder="Quantity" required min="1">
         <input name="lowThreshold" type="number" placeholder="Low stock warning at (optional)" min="0">
         <input name="grain" type="number" placeholder="Grain (optional)">
+        <input name="velocity" type="number" placeholder="Muzzle velocity fps (optional)">
+        <input name="bc" type="number" step="0.001" placeholder="Ballistic coefficient (optional)">
         <input name="cost" type="number" step="0.01" placeholder="Cost">
         <input name="purchaseDate" type="date">
         <button type="submit" class="primary">Add Ammo</button>
@@ -314,6 +316,8 @@ function renderAmmo(container) {
       quantity: parseInt(fd.get('quantity')),
       lowThreshold: parseInt(fd.get('lowThreshold')) || 0,
       grain: fd.get('grain'),
+      velocity: parseInt(fd.get('velocity')) || 0,
+      bc: parseFloat(fd.get('bc')) || 0,
       cost: fd.get('cost'),
       purchaseDate: fd.get('purchaseDate')
     });
@@ -372,10 +376,11 @@ function renderAmmoList() {
     <div class="card list-item">
       <div>
         <strong>${a.brand} ${a.caliber}</strong><br>
-        <small>${a.quantity} rounds ${a.grain ? '• ' + a.grain + 'gr' : ''}</small>
+        <small>${a.quantity} rounds ${a.grain ? '• ' + a.grain + 'gr' : ''} ${a.velocity ? '• ' + a.velocity + 'fps' : ''}</small>
       </div>
       <div class="actions">
         <button onclick="editAmmo('${a.id}')" class="primary" style="margin-right:6px;">Edit</button>
+        <button onclick="showBallistics('${a.id}')" class="primary" style="margin-right:6px;">Chart</button>
         <button onclick="deleteAmmo('${a.id}')" class="danger">Delete</button>
       </div>
     </div>
@@ -906,7 +911,40 @@ window.deleteSuppressor = deleteSuppressor;
 window.quickAddAccessory = quickAddAccessory;
 window.editAccessory = editAccessory;
 window.deleteAccessory = deleteAccessory;
-window.quickAddAmmo = quickAddAmmo;
+function showBallistics(id) {
+  const a = data.ammo.find(x => x.id === id);
+  if (!a || !a.velocity || !a.bc) {
+    alert('Add muzzle velocity and ballistic coefficient to this ammo lot to see the chart.');
+    return;
+  }
+  // Simple G1 approximation
+  const ranges = [0, 50, 100, 150, 200, 300];
+  const g = 32.174; // ft/s²
+  const rows = ranges.map(yards => {
+    const dist = yards * 3; // feet
+    const t = dist / a.velocity;
+    const drop = 0.5 * g * t * t * 12; // inches
+    const vel = a.velocity * Math.exp(-a.bc * yards / 1000); // rough drag
+    const energy = (a.grain * vel * vel) / 450240;
+    return `<tr><td>${yards}</td><td>${Math.round(vel)}</td><td>${Math.round(energy)}</td><td>${drop.toFixed(1)}</td></tr>`;
+  }).join('');
+
+  const html = `
+    <div class="card">
+      <h3>${a.brand} ${a.caliber} ${a.grain || ''}gr</h3>
+      <p style="font-size:0.85rem; color:#aaa;">Velocity: ${a.velocity} fps • BC: ${a.bc}</p>
+      <table style="width:100%; margin-top:12px; border-collapse:collapse; font-size:0.9rem;">
+        <tr style="border-bottom:1px solid #333;"><th style="text-align:left;">Yards</th><th>Vel</th><th>Energy</th><th>Drop (in)</th></tr>
+        ${rows}
+      </table>
+      <p style="font-size:0.75rem; color:#666; margin-top:12px;">Approximate G1 values. Actual results vary with conditions.</p>
+      <button onclick="showView('ammo')" class="primary" style="width:100%; margin-top:12px;">Back</button>
+    </div>
+  `;
+  document.getElementById('app').innerHTML = html;
+}
+
+window.showBallistics = showBallistics;
 window.editAmmo = editAmmo;
 window.deleteAmmo = deleteAmmo;
 window.editRange = editRange;
