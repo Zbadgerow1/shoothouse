@@ -690,6 +690,7 @@ function renderMore(container) {
     </div>
     <div class="card">
       <p><small>All data is stored only in your browser’s localStorage. Nothing leaves your device.</small></p>
+      <p style="margin-top:12px;"><small><a href="privacy.html" target="_blank" style="color:#8bc34a;">Privacy Policy</a> · <a href="terms.html" target="_blank" style="color:#8bc34a;">Terms of Use</a></small></p>
     </div>
   `;
 }
