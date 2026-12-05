@@ -312,6 +312,8 @@ function renderTraining(container) {
     `;
   };
 }
+
+function renderMore(container) {
   container.innerHTML = `
     <div class="card">
       <h3>Backup & Data</h3>
