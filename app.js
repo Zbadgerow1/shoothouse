@@ -198,6 +198,7 @@ function renderAmmo(container) {
         <input name="brand" placeholder="Brand" required>
         <input name="caliber" placeholder="Caliber" required>
         <input name="quantity" type="number" placeholder="Quantity" required min="1">
+        <input name="lowThreshold" type="number" placeholder="Low stock warning at (optional)" min="0">
         <input name="grain" type="number" placeholder="Grain (optional)">
         <input name="cost" type="number" step="0.01" placeholder="Cost">
         <input name="purchaseDate" type="date">
