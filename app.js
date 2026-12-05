@@ -39,12 +39,30 @@ function showView(view) {
 
 function renderDashboard(container) {
   const totalRounds = data.rangeLogs.reduce((sum, log) => sum + (parseInt(log.rounds) || 0), 0);
+  const lowAmmo = data.ammo.filter(a => a.lowThreshold > 0 && a.quantity <= a.lowThreshold);
+  const now = new Date();
+  const thisMonth = data.rangeLogs.filter(log => {
+    const d = new Date(log.date);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  });
+  const monthRounds = thisMonth.reduce((sum, log) => sum + (parseInt(log.rounds) || 0), 0);
+
   container.innerHTML = `
     <div class="stats">
       <div class="stat"><div class="stat-value">${data.firearms.length}</div><div>Firearms</div></div>
       <div class="stat"><div class="stat-value">${data.ammo.length}</div><div>Ammo Lots</div></div>
       <div class="stat"><div class="stat-value">${data.rangeLogs.length}</div><div>Range Visits</div></div>
       <div class="stat"><div class="stat-value">${totalRounds}</div><div>Total Rounds</div></div>
+    </div>
+    ${lowAmmo.length ? `
+    <div class="card" style="border-left:3px solid #c44;">
+      <h3 style="color:#e77;">Low Ammo</h3>
+      ${lowAmmo.map(a => `<div class="list-item">${a.brand} ${a.caliber} — ${a.quantity} left (warn at ${a.lowThreshold})</div>`).join('')}
+    </div>` : ''}
+    <div class="card">
+      <h3>This Month</h3>
+      <div class="stat" style="display:inline-block; margin-right:20px;"><div class="stat-value">${monthRounds}</div><div>Rounds</div></div>
+      <div class="stat" style="display:inline-block;"><div class="stat-value">${thisMonth.length}</div><div>Visits</div></div>
     </div>
     <div class="card">
       <h3>Recent Activity</h3>
@@ -206,6 +224,7 @@ function renderAmmo(container) {
       brand: fd.get('brand'),
       caliber: fd.get('caliber'),
       quantity: parseInt(fd.get('quantity')),
+      lowThreshold: parseInt(fd.get('lowThreshold')) || 0,
       grain: fd.get('grain'),
       cost: fd.get('cost'),
       purchaseDate: fd.get('purchaseDate')
@@ -284,9 +303,11 @@ function editAmmo(id) {
   if (caliber === null) return;
   const quantity = prompt('Quantity', a.quantity);
   if (quantity === null) return;
+  const low = prompt('Low stock warning at (0 to disable)', a.lowThreshold || 0);
   a.brand = brand.trim() || a.brand;
   a.caliber = caliber.trim() || a.caliber;
   a.quantity = parseInt(quantity) || a.quantity;
+  a.lowThreshold = parseInt(low) || 0;
   saveData();
   renderAmmoList();
   updateAmmoFilter();
