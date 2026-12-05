@@ -1,0 +1,145 @@
+:root {
+  --bg: #1a1a1a;
+  --surface: #242424;
+  --olive: #6b8e23;
+  --olive-light: #8fbc8f;
+  --text: #ffffff;
+  --text-muted: #cccccc;
+  --border: #333333;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 20px;
+}
+
+header {
+  background: var(--surface);
+  padding: 16px;
+  border-bottom: 2px solid var(--olive);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+h1 {
+  font-size: 1.6rem;
+  color: var(--olive);
+  margin-bottom: 12px;
+}
+
+nav {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.nav-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 16px;
+  border-radius: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nav-btn.active {
+  background: var(--olive);
+  color: var(--bg);
+  border-color: var(--olive);
+}
+
+main {
+  padding: 16px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.stat {
+  text-align: center;
+  padding: 16px;
+  background: #2a2a2a;
+  border-radius: 8px;
+}
+
+.stat-value {
+  font-size: 2rem;
+  color: var(--olive);
+  font-weight: bold;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+input, select, textarea, button {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #2a2a2a;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+button.primary {
+  background: var(--olive);
+  color: var(--bg);
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.danger {
+  background: #a94442;
+  color: white;
+  border: none;
+}
+
+.list-item {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.list-item img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-right: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.placeholder {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+}
