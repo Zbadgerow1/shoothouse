@@ -633,6 +633,8 @@ function deleteAccessory(id) {
     renderAccessoryList();
   }
 }
+
+function renderRanges(container) {
   container.innerHTML = `
     <div class="card">
       <h3>Ranges Near Me</h3>
@@ -711,6 +713,8 @@ function exportCSV() {
   a.download = `shoot-house-${new Date().toISOString().slice(0,10)}.csv`;
   a.click();
 }
+
+function exportData() {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
