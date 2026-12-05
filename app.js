@@ -4,6 +4,7 @@ const STORAGE_KEY = 'shootHouseData';
 let data = {
   firearms: [],
   suppressors: [],
+  accessories: [],
   ammo: [],
   rangeLogs: []
 };
@@ -35,6 +36,7 @@ function showView(view) {
   else if (view === 'range') renderRange(app);
   else if (view === 'ranges') renderRanges(app);
   else if (view === 'training') renderTraining(app);
+  else if (view === 'accessories') renderAccessories(app);
   else if (view === 'more') renderMore(app);
 }
 
@@ -522,7 +524,115 @@ function renderTraining(container) {
   };
 }
 
-function renderRanges(container) {
+function renderAccessories(container) {
+  const types = [
+    { key: 'magazine', label: 'Magazines' },
+    { key: 'light', label: 'Weapon Lights' },
+    { key: 'sling', label: 'Slings' },
+    { key: 'foregrip', label: 'Foregrips' },
+    { key: 'handstop', label: 'Handstops' },
+    { key: 'brace', label: 'Pistol Braces' },
+    { key: 'stock', label: 'Stocks' }
+  ];
+
+  container.innerHTML = `
+    <div class="card">
+      <h3>Quick Add</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        ${types.map(t => `<button onclick="quickAddAccessory('${t.key}')" class="primary" style="font-size:0.85rem;">+ ${t.label}</button>`).join('')}
+      </div>
+    </div>
+    <div class="card" style="padding:12px;">
+      <input id="acc-search" placeholder="Search accessories..." style="width:100%; margin:0;">
+    </div>
+    <div id="accessory-list"></div>
+  `;
+
+  document.getElementById('acc-search').oninput = () => renderAccessoryList();
+  renderAccessoryList();
+}
+
+function quickAddAccessory(type) {
+  const labels = {
+    magazine: 'Magazine',
+    light: 'Weapon Light',
+    sling: 'Sling',
+    foregrip: 'Foregrip',
+    handstop: 'Handstop',
+    brace: 'Pistol Brace',
+    stock: 'Stock'
+  };
+  const name = prompt(`${labels[type]} name / model?`);
+  if (!name) return;
+  const qty = prompt('Quantity?', '1');
+  if (!qty) return;
+  const notes = prompt('Notes (optional)', '') || '';
+
+  data.accessories.push({
+    id: uuid(),
+    type,
+    name: name.trim(),
+    quantity: parseInt(qty) || 1,
+    notes
+  });
+  saveData();
+  renderAccessoryList();
+}
+
+function renderAccessoryList() {
+  const list = document.getElementById('accessory-list');
+  if (!list) return;
+  const q = (document.getElementById('acc-search')?.value || '').toLowerCase();
+  const filtered = data.accessories.filter(a =>
+    !q || `${a.name} ${a.type} ${a.notes}`.toLowerCase().includes(q)
+  );
+
+  const typeLabels = {
+    magazine: 'Magazine',
+    light: 'Light',
+    sling: 'Sling',
+    foregrip: 'Foregrip',
+    handstop: 'Handstop',
+    brace: 'Brace',
+    stock: 'Stock'
+  };
+
+  list.innerHTML = filtered.map(a => `
+    <div class="card list-item">
+      <div>
+        <strong>${a.name}</strong><br>
+        <small>${typeLabels[a.type] || a.type} • Qty ${a.quantity}${a.notes ? ' • ' + a.notes.slice(0,30) : ''}</small>
+      </div>
+      <div class="actions">
+        <button onclick="editAccessory('${a.id}')" class="primary" style="margin-right:6px;">Edit</button>
+        <button onclick="deleteAccessory('${a.id}')" class="danger">Delete</button>
+      </div>
+    </div>
+  `).join('') || `<div class="placeholder"><p>${q ? 'No matches.' : 'No accessories yet.<br>Use the quick add buttons above.'}</p></div>`;
+}
+
+function editAccessory(id) {
+  const a = data.accessories.find(x => x.id === id);
+  if (!a) return;
+  const name = prompt('Name / model', a.name);
+  if (name === null) return;
+  const qty = prompt('Quantity', a.quantity);
+  if (qty === null) return;
+  const notes = prompt('Notes', a.notes || '');
+  a.name = name.trim() || a.name;
+  a.quantity = parseInt(qty) || a.quantity;
+  a.notes = notes;
+  saveData();
+  renderAccessoryList();
+}
+
+function deleteAccessory(id) {
+  if (confirm('Delete this accessory?')) {
+    data.accessories = data.accessories.filter(a => a.id !== id);
+    saveData();
+    renderAccessoryList();
+  }
+}
   container.innerHTML = `
     <div class="card">
       <h3>Ranges Near Me</h3>
@@ -788,6 +898,9 @@ window.deleteFirearm = deleteFirearm;
 window.editFirearm = editFirearm;
 window.editSuppressor = editSuppressor;
 window.deleteSuppressor = deleteSuppressor;
+window.quickAddAccessory = quickAddAccessory;
+window.editAccessory = editAccessory;
+window.deleteAccessory = deleteAccessory;
 window.quickAddAmmo = quickAddAmmo;
 window.editAmmo = editAmmo;
 window.deleteAmmo = deleteAmmo;
