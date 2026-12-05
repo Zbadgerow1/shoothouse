@@ -113,7 +113,7 @@ function renderFirearmList() {
         <button onclick="deleteFirearm('${f.id}')" class="danger">Delete</button>
       </div>
     </div>
-  `).join('') || '<p class="placeholder">No firearms yet.</p>';
+  `).join('') || `<div class="placeholder"><img src="empty-armory.jpg" alt=""><p>No firearms yet.<br>Add your first one above.</p></div>`;
 }
 
 function deleteFirearm(id) {
@@ -172,7 +172,7 @@ function renderAmmoList() {
       </div>
       <button onclick="deleteAmmo('${a.id}')" class="danger">Delete</button>
     </div>
-  `).join('') || '<p class="placeholder">No ammo lots yet.</p>';
+  `).join('') || `<div class="placeholder"><img src="empty-ammo.jpg" alt=""><p>No ammo lots yet.<br>Add some above.</p></div>`;
 }
 
 function deleteAmmo(id) {
