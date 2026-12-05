@@ -252,6 +252,11 @@ function renderMore(container) {
       <button onclick="exportData()" class="primary" style="width:100%; margin-bottom:8px;">Export JSON Backup</button>
       <input type="file" id="import-file" accept=".json" style="margin-bottom:8px;">
       <button onclick="importData()" class="primary" style="width:100%; margin-bottom:16px;">Import JSON</button>
+      <hr style="border:0; border-top:1px solid #333; margin:12px 0;">
+      <h4 style="margin-bottom:8px;">Import from Excel / CSV</h4>
+      <p style="font-size:0.85rem; color:#aaa; margin-bottom:8px;">Export your spreadsheet as CSV or upload .xlsx / .xls directly. Common column names are matched automatically (Make, Model, Caliber, Brand, Quantity, etc.).</p>
+      <input type="file" id="excel-file" accept=".csv,.xlsx,.xls" style="margin-bottom:8px;">
+      <button onclick="importExcel()" class="primary" style="width:100%; margin-bottom:16px;">Import Excel / CSV</button>
       <button onclick="clearData()" class="danger" style="width:100%;">Clear All Data</button>
     </div>
     <div class="card placeholder">
@@ -294,7 +299,116 @@ function importData() {
   reader.readAsText(file);
 }
 
-function clearData() {
+function importExcel() {
+  const file = document.getElementById('excel-file').files[0];
+  if (!file) return alert('Select a CSV or Excel file first.');
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      let rows = [];
+      const name = file.name.toLowerCase();
+
+      if (name.endsWith('.csv')) {
+        const text = e.target.result;
+        rows = parseCSV(text);
+      } else {
+        // Load SheetJS dynamically
+        if (!window.XLSX) {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+          });
+        }
+        const wb = XLSX.read(e.target.result, { type: 'array' });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+      }
+
+      if (!rows.length) return alert('No data found in the file.');
+
+      let addedFirearms = 0;
+      let addedAmmo = 0;
+
+      rows.forEach(row => {
+        const r = normalizeRow(row);
+        // Detect type
+        if (r.make && r.model) {
+          data.firearms.push({
+            id: uuid(),
+            make: r.make,
+            model: r.model,
+            caliber: r.caliber || '',
+            serial: r.serial || '',
+            purchaseDate: r.date || '',
+            notes: r.notes || '',
+            photo: null
+          });
+          addedFirearms++;
+        } else if (r.brand && (r.quantity || r.caliber)) {
+          data.ammo.push({
+            id: uuid(),
+            brand: r.brand,
+            caliber: r.caliber || '',
+            quantity: parseInt(r.quantity) || 0,
+            grain: r.grain || '',
+            cost: r.cost || '',
+            purchaseDate: r.date || ''
+          });
+          addedAmmo++;
+        }
+      });
+
+      saveData();
+      alert(`Import complete!\n${addedFirearms} firearms\n${addedAmmo} ammo lots`);
+      showView('dashboard');
+    } catch (err) {
+      console.error(err);
+      alert('Could not read the file. Try saving it as CSV from Excel.');
+    }
+  };
+
+  if (file.name.toLowerCase().endsWith('.csv')) {
+    reader.readAsText(file);
+  } else {
+    reader.readAsArrayBuffer(file);
+  }
+}
+
+function normalizeRow(row) {
+  const map = {};
+  Object.keys(row).forEach(k => {
+    const key = k.toLowerCase().trim();
+    const val = String(row[k] || '').trim();
+    if (!val) return;
+    if (key.includes('make') || key === 'manufacturer') map.make = val;
+    else if (key.includes('model')) map.model = val;
+    else if (key.includes('caliber') || key.includes('calibre') || key === 'cal') map.caliber = val;
+    else if (key.includes('serial')) map.serial = val;
+    else if (key.includes('brand')) map.brand = val;
+    else if (key.includes('quantity') || key.includes('qty') || key.includes('rounds') || key === 'count') map.quantity = val;
+    else if (key.includes('grain')) map.grain = val;
+    else if (key.includes('cost') || key.includes('price')) map.cost = val;
+    else if (key.includes('date') || key.includes('purchased')) map.date = val;
+    else if (key.includes('note')) map.notes = val;
+  });
+  return map;
+}
+
+function parseCSV(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  if (!lines.length) return [];
+  const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+  return lines.slice(1).map(line => {
+    const values = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = values[i] || '');
+    return obj;
+  });
+}
   if (confirm('This will permanently delete all local data. Export first if needed.')) {
     data = { firearms: [], ammo: [], rangeLogs: [] };
     saveData();
@@ -340,4 +454,5 @@ window.deleteAmmo = deleteAmmo;
 window.deleteRange = deleteRange;
 window.exportData = exportData;
 window.importData = importData;
+window.importExcel = importExcel;
 window.clearData = clearData;
