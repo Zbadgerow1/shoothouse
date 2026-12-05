@@ -32,6 +32,7 @@ function showView(view) {
   else if (view === 'armory') renderArmory(app);
   else if (view === 'ammo') renderAmmo(app);
   else if (view === 'range') renderRange(app);
+  else if (view === 'ranges') renderRanges(app);
   else if (view === 'training') renderTraining(app);
   else if (view === 'more') renderMore(app);
 }
@@ -311,6 +312,37 @@ function renderTraining(container) {
       <button onclick="window.open('${url}', '_blank')" class="primary" style="margin-top:12px;">Open Again</button>
     `;
   };
+}
+
+function renderRanges(container) {
+  container.innerHTML = `
+    <div class="card">
+      <h3>Ranges Near Me</h3>
+      <p style="font-size:0.9rem; color:#aaa; margin-bottom:16px;">Find local shooting ranges using your location. Opens results in Google Maps.</p>
+      <button onclick="findRanges()" class="primary" style="width:100%;">Find Ranges Near Me</button>
+    </div>
+    <div class="card placeholder">
+      <p>Tap the button above to search for ranges nearby.</p>
+    </div>
+  `;
+}
+
+function findRanges() {
+  if (!navigator.geolocation) {
+    alert('Geolocation is not supported on this device.');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const { latitude, longitude } = pos.coords;
+      const url = `https://www.google.com/maps/search/shooting+range/@${latitude},${longitude},12z`;
+      window.open(url, '_blank');
+    },
+    (err) => {
+      alert('Could not get your location. Make sure location permission is allowed.');
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
 }
 
 function renderMore(container) {
