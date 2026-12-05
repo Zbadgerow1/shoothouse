@@ -485,7 +485,8 @@ function renderRange(container) {
         <input name="rounds" type="number" placeholder="Rounds fired" required min="1">
         <input name="expenses" type="number" step="0.01" placeholder="Expenses">
         <textarea name="notes" placeholder="Notes" rows="2"></textarea>
-        <input name="targetPhoto" type="file" accept="image/*">
+        <label style="font-size:0.85rem; color:#aaa;">Target photos (multiple)</label>
+        <input name="targetPhotos" type="file" accept="image/*" multiple>
         <button type="submit" class="primary">Log Visit</button>
       </form>
     </div>
@@ -504,12 +505,14 @@ function renderRange(container) {
       rounds: parseInt(fd.get('rounds')),
       expenses: fd.get('expenses'),
       notes: fd.get('notes'),
-      targetPhoto: null
+      targetPhotos: []
     };
 
-    const file = fd.get('targetPhoto');
-    if (file && file.size) {
-      log.targetPhoto = await resizeImage(file);
+    const files = fd.getAll('targetPhotos');
+    for (const file of files) {
+      if (file && file.size) {
+        log.targetPhotos.push(await resizeImage(file));
+      }
     }
 
     data.rangeLogs.push(log);
@@ -524,20 +527,73 @@ function renderRange(container) {
 function renderRangeList() {
   const list = document.getElementById('range-list');
   if (!list) return;
-  list.innerHTML = data.rangeLogs.slice().reverse().map(log => `
+  list.innerHTML = data.rangeLogs.slice().reverse().map(log => {
+    const thumbs = (log.targetPhotos || (log.targetPhoto ? [log.targetPhoto] : [])).map(src => `<img src="${src}" alt="Target" style="max-width:70px; border-radius:6px; margin-right:4px;">`).join('');
+    return `
     <div class="card list-item">
-      ${log.targetPhoto ? `<img src="${log.targetPhoto}" alt="Target" style="max-width:80px; border-radius:6px;">` : ''}
+      <div style="display:flex; gap:4px; flex-wrap:wrap;">${thumbs}</div>
       <div>
         <strong>${log.date}</strong> — ${log.location || 'Range'}<br>
         <small>${log.rounds} rounds ${log.notes ? '• ' + log.notes.slice(0,40) : ''}</small>
       </div>
       <div class="actions">
+        <button onclick="compareTargets('${log.id}')" class="primary" style="margin-right:6px;">Compare</button>
         <button onclick="editRange('${log.id}')" class="primary" style="margin-right:6px;">Edit</button>
         <button onclick="deleteRange('${log.id}')" class="danger">Delete</button>
       </div>
     </div>
-  `).join('') || '<p class="placeholder">No range visits yet.</p>';
+  `}).join('') || '<p class="placeholder">No range visits yet.</p>';
 }
+
+function compareTargets(id) {
+  const current = data.rangeLogs.find(l => l.id === id);
+  if (!current) return;
+  const photos = current.targetPhotos || (current.targetPhoto ? [current.targetPhoto] : []);
+  if (!photos.length) {
+    alert('No target photos on this session.');
+    return;
+  }
+
+  const others = data.rangeLogs.filter(l => l.id !== id && ((l.targetPhotos && l.targetPhotos.length) || l.targetPhoto));
+  const options = others.map(l => `<option value="${l.id}">${l.date} — ${l.location || 'Range'}</option>`).join('');
+
+  const html = `
+    <div class="card">
+      <h3>Compare Targets</h3>
+      <p style="font-size:0.85rem; color:#aaa;">${current.date} — ${current.location || 'Range'}</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin:12px 0;">
+        ${photos.map(src => `<img src="${src}" style="max-width:140px; border-radius:8px;">`).join('')}
+      </div>
+      ${others.length ? `
+        <select id="compare-select" style="margin:8px 0;">
+          <option value="">Compare with another session...</option>
+          ${options}
+        </select>
+        <div id="compare-result"></div>
+      ` : '<p style="font-size:0.85rem; color:#666;">No other sessions with photos yet.</p>'}
+      <button onclick="showView('range')" class="primary" style="width:100%; margin-top:12px;">Back</button>
+    </div>
+  `;
+  document.getElementById('app').innerHTML = html;
+
+  const sel = document.getElementById('compare-select');
+  if (sel) {
+    sel.onchange = () => {
+      const other = data.rangeLogs.find(l => l.id === sel.value);
+      const box = document.getElementById('compare-result');
+      if (!other) { box.innerHTML = ''; return; }
+      const otherPhotos = other.targetPhotos || (other.targetPhoto ? [other.targetPhoto] : []);
+      box.innerHTML = `
+        <p style="font-size:0.85rem; color:#aaa; margin-top:12px;">${other.date} — ${other.location || 'Range'}</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          ${otherPhotos.map(src => `<img src="${src}" style="max-width:140px; border-radius:8px;">`).join('')}
+        </div>
+      `;
+    };
+  }
+}
+
+window.compareTargets = compareTargets;
 
 function editRange(id) {
   const log = data.rangeLogs.find(x => x.id === id);
