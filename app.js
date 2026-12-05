@@ -3,6 +3,7 @@ const STORAGE_KEY = 'shootHouseData';
 
 let data = {
   firearms: [],
+  suppressors: [],
   ammo: [],
   rangeLogs: []
 };
@@ -50,6 +51,7 @@ function renderDashboard(container) {
   container.innerHTML = `
     <div class="stats">
       <div class="stat"><div class="stat-value">${data.firearms.length}</div><div>Firearms</div></div>
+      <div class="stat"><div class="stat-value">${data.suppressors.length}</div><div>Suppressors</div></div>
       <div class="stat"><div class="stat-value">${data.ammo.length}</div><div>Ammo Lots</div></div>
       <div class="stat"><div class="stat-value">${data.rangeLogs.length}</div><div>Range Visits</div></div>
       <div class="stat"><div class="stat-value">${totalRounds}</div><div>Total Rounds</div></div>
@@ -95,6 +97,23 @@ function renderArmory(container) {
       </select>
     </div>
     <div id="firearm-list"></div>
+    <hr style="border:0; border-top:1px solid #333; margin:20px 0;">
+    <div class="card">
+      <h3>Add Suppressor</h3>
+      <form id="suppressor-form">
+        <input name="make" placeholder="Make" required>
+        <input name="model" placeholder="Model" required>
+        <input name="caliber" placeholder="Caliber / Host" required>
+        <input name="serial" placeholder="Serial (stored locally only)" type="password">
+        <input name="purchaseDate" type="date">
+        <textarea name="notes" placeholder="Notes" rows="2"></textarea>
+        <button type="submit" class="primary">Add Suppressor</button>
+      </form>
+    </div>
+    <div class="card" style="padding:12px;">
+      <input id="suppressor-search" placeholder="Search suppressors..." style="width:100%; margin:0;">
+    </div>
+    <div id="suppressor-list"></div>
   `;
 
   document.getElementById('firearm-form').onsubmit = async (e) => {
@@ -127,6 +146,25 @@ function renderArmory(container) {
   document.getElementById('armory-filter').onchange = () => renderFirearmList();
   updateArmoryFilter();
   renderFirearmList();
+
+  document.getElementById('suppressor-form').onsubmit = (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    data.suppressors.push({
+      id: uuid(),
+      make: fd.get('make'),
+      model: fd.get('model'),
+      caliber: fd.get('caliber'),
+      serial: fd.get('serial'),
+      purchaseDate: fd.get('purchaseDate'),
+      notes: fd.get('notes')
+    });
+    saveData();
+    e.target.reset();
+    renderSuppressorList();
+  };
+  document.getElementById('suppressor-search').oninput = () => renderSuppressorList();
+  renderSuppressorList();
 }
 
 function updateArmoryFilter() {
@@ -187,6 +225,53 @@ function deleteFirearm(id) {
     data.firearms = data.firearms.filter(f => f.id !== id);
     saveData();
     renderFirearmList();
+  }
+}
+
+function renderSuppressorList() {
+  const list = document.getElementById('suppressor-list');
+  if (!list) return;
+  const q = (document.getElementById('suppressor-search')?.value || '').toLowerCase();
+  const filtered = data.suppressors.filter(s => 
+    !q || `${s.make} ${s.model} ${s.caliber}`.toLowerCase().includes(q)
+  );
+  list.innerHTML = filtered.map(s => `
+    <div class="card list-item">
+      <div>
+        <strong>${s.make} ${s.model}</strong><br>
+        <small>${s.caliber} ${s.serial ? '• Serial hidden' : ''}</small>
+      </div>
+      <div class="actions">
+        <button onclick="editSuppressor('${s.id}')" class="primary" style="margin-right:6px;">Edit</button>
+        <button onclick="deleteSuppressor('${s.id}')" class="danger">Delete</button>
+      </div>
+    </div>
+  `).join('') || `<div class="placeholder"><p>${q ? 'No matches.' : 'No suppressors yet.<br>Add one above.'}</p></div>`;
+}
+
+function editSuppressor(id) {
+  const s = data.suppressors.find(x => x.id === id);
+  if (!s) return;
+  const make = prompt('Make', s.make);
+  if (make === null) return;
+  const model = prompt('Model', s.model);
+  if (model === null) return;
+  const caliber = prompt('Caliber / Host', s.caliber);
+  if (caliber === null) return;
+  const notes = prompt('Notes', s.notes || '');
+  s.make = make.trim() || s.make;
+  s.model = model.trim() || s.model;
+  s.caliber = caliber.trim() || s.caliber;
+  s.notes = notes;
+  saveData();
+  renderSuppressorList();
+}
+
+function deleteSuppressor(id) {
+  if (confirm('Delete this suppressor?')) {
+    data.suppressors = data.suppressors.filter(s => s.id !== id);
+    saveData();
+    renderSuppressorList();
   }
 }
 
@@ -694,6 +779,8 @@ document.addEventListener('DOMContentLoaded', () => {
 // Expose for onclick handlers
 window.deleteFirearm = deleteFirearm;
 window.editFirearm = editFirearm;
+window.editSuppressor = editSuppressor;
+window.deleteSuppressor = deleteSuppressor;
 window.quickAddAmmo = quickAddAmmo;
 window.editAmmo = editAmmo;
 window.deleteAmmo = deleteAmmo;
