@@ -5,6 +5,7 @@
   "display": "standalone",
   "background_color": "#0f0f0f",
   "theme_color": "#6b8e23",
+  "id": "/",
   "icons": [
     {
       "src": "icon-192.png",
