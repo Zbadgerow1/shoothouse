@@ -771,6 +771,13 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   showView('dashboard');
 
+  if (!localStorage.getItem('shootHouseOnboarded')) {
+    setTimeout(() => {
+      alert('Welcome to Shoot House!\n\nAll your data stays only on this device.\n\nUse the More tab to export a backup anytime.');
+      localStorage.setItem('shootHouseOnboarded', '1');
+    }, 800);
+  }
+
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
