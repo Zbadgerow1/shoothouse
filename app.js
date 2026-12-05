@@ -473,6 +473,7 @@ function renderMore(container) {
     <div class="card">
       <h3>Backup & Data</h3>
       <button onclick="exportData()" class="primary" style="width:100%; margin-bottom:8px;">Export JSON Backup</button>
+      <button onclick="exportCSV()" class="primary" style="width:100%; margin-bottom:16px;">Export CSV (Firearms + Ammo)</button>
       <input type="file" id="import-file" accept=".json" style="margin-bottom:8px;">
       <button onclick="importData()" class="primary" style="width:100%; margin-bottom:16px;">Import JSON</button>
       <hr style="border:0; border-top:1px solid #333; margin:12px 0;">
@@ -496,7 +497,25 @@ function renderMore(container) {
   `;
 }
 
-function exportData() {
+function exportCSV() {
+  const firearmHeaders = ['Make','Model','Caliber','Serial','Purchase Date','Notes'];
+  const firearmRows = data.firearms.map(f => [
+    f.make || '', f.model || '', f.caliber || '', f.serial || '', f.purchaseDate || '', (f.notes || '').replace(/\n/g, ' ')
+  ]);
+  const ammoHeaders = ['Brand','Caliber','Quantity','Grain','Cost','Purchase Date','Low Threshold'];
+  const ammoRows = data.ammo.map(a => [
+    a.brand || '', a.caliber || '', a.quantity || '', a.grain || '', a.cost || '', a.purchaseDate || '', a.lowThreshold || ''
+  ]);
+
+  const csvFirearms = [firearmHeaders, ...firearmRows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const csvAmmo = [ammoHeaders, ...ammoRows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+
+  const blob = new Blob([csvFirearms + '\n\n' + csvAmmo], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `shoot-house-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -681,6 +700,7 @@ window.deleteAmmo = deleteAmmo;
 window.editRange = editRange;
 window.deleteRange = deleteRange;
 window.exportData = exportData;
+window.exportCSV = exportCSV;
 window.importData = importData;
 window.importExcel = importExcel;
 window.clearData = clearData;
