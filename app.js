@@ -82,9 +82,53 @@ function renderArmory(container) {
     <div class="card">
       <h3>Add Firearm</h3>
       <form id="firearm-form">
-        <input name="make" placeholder="Make" required>
+        <select name="make" required>
+          <option value="">Make</option>
+          <option>Glock</option>
+          <option>Sig Sauer</option>
+          <option>Smith & Wesson</option>
+          <option>Ruger</option>
+          <option>Springfield Armory</option>
+          <option>CZ</option>
+          <option>Beretta</option>
+          <option>Walther</option>
+          <option>Heckler & Koch</option>
+          <option>FN</option>
+          <option>Colt</option>
+          <option>Kimber</option>
+          <option>Mossberg</option>
+          <option>Remington</option>
+          <option>Savage</option>
+          <option>Daniel Defense</option>
+          <option>Aero Precision</option>
+          <option>BCM</option>
+          <option>Other</option>
+        </select>
+        <input name="makeOther" placeholder="Other make" style="display:none;">
         <input name="model" placeholder="Model" required>
         <input name="caliber" placeholder="Caliber" required>
+        <select name="barrel">
+          <option value="">Barrel length (optional)</option>
+          <option>3.5"</option>
+          <option>3.9"</option>
+          <option>4"</option>
+          <option>4.25"</option>
+          <option>4.5"</option>
+          <option>5"</option>
+          <option>5.5"</option>
+          <option>6"</option>
+          <option>10.5"</option>
+          <option>11.5"</option>
+          <option>14.5"</option>
+          <option>16"</option>
+          <option>18"</option>
+          <option>20"</option>
+          <option>22"</option>
+          <option>24"</option>
+          <option>26"</option>
+          <option>Other</option>
+        </select>
+        <input name="barrelOther" placeholder="Other barrel length" style="display:none;">
         <input name="serial" placeholder="Serial (stored locally only)" type="password">
         <input name="purchaseDate" type="date">
         <textarea name="notes" placeholder="Notes" rows="2"></textarea>
@@ -121,11 +165,17 @@ function renderArmory(container) {
   document.getElementById('firearm-form').onsubmit = async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
+    let make = fd.get('make');
+    if (make === 'Other') make = fd.get('makeOther') || 'Other';
+    let barrel = fd.get('barrel');
+    if (barrel === 'Other') barrel = fd.get('barrelOther') || '';
+
     const firearm = {
       id: uuid(),
-      make: fd.get('make'),
+      make: make,
       model: fd.get('model'),
       caliber: fd.get('caliber'),
+      barrel: barrel,
       serial: fd.get('serial'),
       purchaseDate: fd.get('purchaseDate'),
       notes: fd.get('notes'),
@@ -148,6 +198,14 @@ function renderArmory(container) {
   document.getElementById('armory-filter').onchange = () => renderFirearmList();
   updateArmoryFilter();
   renderFirearmList();
+
+  // Show/hide Other fields
+  document.querySelector('#firearm-form [name="make"]').onchange = (e) => {
+    document.querySelector('#firearm-form [name="makeOther"]').style.display = e.target.value === 'Other' ? 'block' : 'none';
+  };
+  document.querySelector('#firearm-form [name="barrel"]').onchange = (e) => {
+    document.querySelector('#firearm-form [name="barrelOther"]').style.display = e.target.value === 'Other' ? 'block' : 'none';
+  };
 
   document.getElementById('suppressor-form').onsubmit = (e) => {
     e.preventDefault();
@@ -193,7 +251,7 @@ function renderFirearmList() {
       ${f.photo ? `<img src="${f.photo}" alt="">` : ''}
       <div>
         <strong>${f.make} ${f.model}</strong><br>
-        <small>${f.caliber} ${f.serial ? '• Serial hidden' : ''}</small>
+        <small>${f.caliber} ${f.barrel ? '• ' + f.barrel : ''} ${f.serial ? '• Serial hidden' : ''}</small>
       </div>
       <div class="actions">
         <button onclick="editFirearm('${f.id}')" class="primary" style="margin-right:6px;">Edit</button>
