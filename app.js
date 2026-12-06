@@ -247,14 +247,16 @@ function renderFirearmList() {
     return matchQ && matchCal;
   });
   list.innerHTML = filtered.map(f => `
-    <div class="card list-item">
-      ${f.photo ? `<img src="${f.photo}" alt="">` : ''}
-      <div>
-        <strong>${f.make} ${f.model}</strong><br>
-        <small>${f.caliber} ${f.barrel ? '• ' + f.barrel : ''} ${f.serial ? '• Serial hidden' : ''}</small>
+    <div class="card firearm-card">
+      <div class="firearm-top">
+        ${f.photo ? `<img src="${f.photo}" alt="" class="firearm-photo">` : '<div class="firearm-photo placeholder-photo"></div>'}
+        <div class="firearm-info">
+          <strong>${f.make} ${f.model}</strong>
+          <small>${f.caliber}${f.barrel ? ' • ' + f.barrel : ''}</small>
+        </div>
       </div>
-      <div class="actions">
-        <button onclick="editFirearm('${f.id}')" class="primary" style="margin-right:6px;">Edit</button>
+      <div class="firearm-actions">
+        <button onclick="editFirearm('${f.id}')" class="primary small">Edit</button>
         <button onclick="deleteFirearm('${f.id}')" class="danger">Delete</button>
       </div>
     </div>

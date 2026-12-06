@@ -97,12 +97,51 @@ main {
   border: 1px solid #222;
 }
 
-.list-item {
+.firearm-card {
+  padding: 14px;
+}
+
+.firearm-top {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 4px;
-  border-bottom: 1px solid #222;
+  margin-bottom: 12px;
+}
+
+.firearm-photo {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #222;
+  flex-shrink: 0;
+}
+
+.placeholder-photo {
+  background: #222;
+  border: 1px dashed #444;
+}
+
+.firearm-info strong {
+  font-size: 1.05rem;
+  display: block;
+}
+
+.firearm-info small {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.firearm-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+button.primary.small {
+  width: auto;
+  padding: 8px 16px;
+  font-size: 0.85rem;
 }
 
 .list-item strong {
