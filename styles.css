@@ -54,32 +54,47 @@ h1 {
   color: var(--olive-light);
 }
 
-nav {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: none;
+.menu {
+  position: absolute;
+  top: 70px;
+  left: 16px;
+  right: 16px;
+  background: #161616;
+  border-radius: 16px;
+  border: 1px solid #2a2a2a;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  z-index: 200;
+  overflow: hidden;
 }
-nav::-webkit-scrollbar { display: none; }
 
-.nav-btn {
-  background: transparent;
+.menu.hidden {
+  display: none;
+}
+
+.menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
   border: none;
-  color: var(--text-muted);
-  padding: 8px 14px;
-  border-radius: 999px;
-  white-space: nowrap;
+  color: var(--text);
+  padding: 14px 18px;
+  font-size: 1rem;
+  border-bottom: 1px solid #222;
   cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 500;
-  transition: all 0.15s ease;
 }
 
-.nav-btn.active {
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-item:active, .menu-item.active {
   background: var(--olive);
   color: #0a0a0a;
-  font-weight: 600;
+}
+
+#logo-btn {
+  cursor: pointer;
 }
 
 main {
@@ -260,9 +275,55 @@ button.danger {
   gap: 6px;
 }
 
-.placeholder {
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 16px;
   text-align: center;
+  border: 1px solid #222;
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--olive-light);
+}
+
+.stat-label {
+  font-size: 0.8rem;
   color: var(--text-muted);
-  padding: 40px 20px;
+  margin-top: 4px;
+}
+
+.month-stats {
+  display: flex;
+  gap: 32px;
+}
+
+.activity-item {
+  padding: 10px 0;
+  border-bottom: 1px solid #222;
   font-size: 0.95rem;
 }
+
+.activity-item:last-child { border-bottom: none; }
+
+.low-ammo-card {
+  border-left: 3px solid #c44c4c;
+}
+
+.caliber-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #222;
+  font-size: 0.95rem;
+}
+.caliber-row:last-child { border-bottom: none; }

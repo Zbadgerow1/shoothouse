@@ -25,9 +25,11 @@ function uuid() {
 }
 
 function showView(view) {
-  document.querySelectorAll('.nav-btn').forEach(btn => {
+  document.querySelectorAll('.menu-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.view === view);
   });
+  const menu = document.getElementById('menu');
+  if (menu) menu.classList.add('hidden');
 
   const app = document.getElementById('app');
   if (view === 'dashboard') renderDashboard(app);
@@ -41,37 +43,38 @@ function showView(view) {
 }
 
 function renderDashboard(container) {
-  const totalRounds = data.rangeLogs.reduce((sum, log) => sum + (parseInt(log.rounds) || 0), 0);
-  const lowAmmo = data.ammo.filter(a => a.lowThreshold > 0 && a.quantity <= a.lowThreshold);
-  const now = new Date();
-  const thisMonth = data.rangeLogs.filter(log => {
-    const d = new Date(log.date);
-    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  const totalAmmo = data.ammo.reduce((sum, a) => sum + (parseInt(a.quantity) || 0), 0);
+  const byCaliber = {};
+  data.ammo.forEach(a => {
+    const cal = a.caliber || 'Other';
+    byCaliber[cal] = (byCaliber[cal] || 0) + (parseInt(a.quantity) || 0);
   });
-  const monthRounds = thisMonth.reduce((sum, log) => sum + (parseInt(log.rounds) || 0), 0);
+  const caliberRows = Object.entries(byCaliber).map(([cal, qty]) => `<div class="caliber-row"><span>${cal}</span><strong>${qty}</strong></div>`).join('');
 
   container.innerHTML = `
-    <div class="stats">
-      <div class="stat"><div class="stat-value">${data.firearms.length}</div><div>Firearms</div></div>
-      <div class="stat"><div class="stat-value">${data.suppressors.length}</div><div>Suppressors</div></div>
-      <div class="stat"><div class="stat-value">${data.ammo.length}</div><div>Ammo Lots</div></div>
-      <div class="stat"><div class="stat-value">${data.rangeLogs.length}</div><div>Range Visits</div></div>
-      <div class="stat"><div class="stat-value">${totalRounds}</div><div>Total Rounds</div></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-value">${data.firearms.length}</div><div class="stat-label">Firearms</div></div>
+      <div class="stat-card"><div class="stat-value">${totalAmmo}</div><div class="stat-label">Total Rounds</div></div>
+      <div class="stat-card"><div class="stat-value">${data.rangeLogs.length}</div><div class="stat-label">Range Visits</div></div>
+      <div class="stat-card"><div class="stat-value">${data.ammo.length}</div><div class="stat-label">Ammo Lots</div></div>
     </div>
+    ${caliberRows ? `<div class="card"><h3>Ammo by Caliber</h3>${caliberRows}</div>` : ''}
     ${lowAmmo.length ? `
-    <div class="card" style="border-left:3px solid #c44;">
-      <h3 style="color:#e77;">Low Ammo</h3>
-      ${lowAmmo.map(a => `<div class="list-item">${a.brand} ${a.caliber} — ${a.quantity} left (warn at ${a.lowThreshold})</div>`).join('')}
+    <div class="card low-ammo-card">
+      <h3>Low Ammo</h3>
+      ${lowAmmo.map(a => `<div class="low-item">${a.brand} ${a.caliber} — ${a.quantity} left</div>`).join('')}
     </div>` : ''}
     <div class="card">
       <h3>This Month</h3>
-      <div class="stat" style="display:inline-block; margin-right:20px;"><div class="stat-value">${monthRounds}</div><div>Rounds</div></div>
-      <div class="stat" style="display:inline-block;"><div class="stat-value">${thisMonth.length}</div><div>Visits</div></div>
+      <div class="month-stats">
+        <div><span class="stat-value">${monthRounds}</span><span class="stat-label">Rounds</span></div>
+        <div><span class="stat-value">${thisMonth.length}</span><span class="stat-label">Visits</span></div>
+      </div>
     </div>
     <div class="card">
       <h3>Recent Activity</h3>
       ${data.rangeLogs.slice(-3).reverse().map(log => `
-        <div class="list-item">${log.date} — ${log.location || 'Range'} (${log.rounds || 0} rounds)</div>
+        <div class="activity-item">${log.date} — ${log.location || 'Range'} <small>(${log.rounds || 0} rounds)</small></div>
       `).join('') || '<p class="placeholder">No range visits yet.</p>'}
     </div>
   `;
@@ -1002,9 +1005,12 @@ async function resizeImage(file) {
 // Init
 document.addEventListener('DOMContentLoaded', () => {
   loadData();
-  document.querySelectorAll('.nav-btn').forEach(btn => {
+  document.querySelectorAll('.menu-item').forEach(btn => {
     btn.onclick = () => showView(btn.dataset.view);
   });
+  document.getElementById('logo-btn').onclick = () => {
+    document.getElementById('menu').classList.toggle('hidden');
+  };
   showView('dashboard');
 
   if (!localStorage.getItem('shootHouseOnboarded')) {

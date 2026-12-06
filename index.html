@@ -13,19 +13,19 @@
 <body>
   <header>
     <div class="header-content">
-      <img src="logo.jpg" alt="Shoot House" class="logo">
+      <img src="logo.jpg" alt="Shoot House" class="logo" id="logo-btn">
       <h1>Shoot House</h1>
     </div>
-    <nav>
-      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
-      <button class="nav-btn" data-view="armory">My Armory</button>
-      <button class="nav-btn" data-view="accessories">Accessories</button>
-      <button class="nav-btn" data-view="ammo">Ammo Vault</button>
-      <button class="nav-btn" data-view="range">Range Journal</button>
-      <button class="nav-btn" data-view="ranges">Ranges</button>
-      <button class="nav-btn" data-view="training">Training</button>
-      <button class="nav-btn" data-view="more">More</button>
-    </nav>
+    <div id="menu" class="menu hidden">
+      <button class="menu-item" data-view="dashboard">Dashboard</button>
+      <button class="menu-item" data-view="armory">My Armory</button>
+      <button class="menu-item" data-view="accessories">Accessories</button>
+      <button class="menu-item" data-view="ammo">Ammo Vault</button>
+      <button class="menu-item" data-view="range">Range Journal</button>
+      <button class="menu-item" data-view="ranges">Ranges</button>
+      <button class="menu-item" data-view="training">Training</button>
+      <button class="menu-item" data-view="more">More</button>
+    </div>
   </header>
 
   <main id="app">
