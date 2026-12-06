@@ -1023,10 +1023,7 @@ document.addEventListener('DOMContentLoaded', () => {
   showView('dashboard');
 
   if (!localStorage.getItem('shootHouseOnboarded')) {
-    setTimeout(() => {
-      alert('Welcome to Shoot House!\n\nAll your data stays only on this device.\n\nUse the More tab to export a backup anytime.');
-      localStorage.setItem('shootHouseOnboarded', '1');
-    }, 800);
+    setTimeout(startTutorial, 600);
   }
 
   if ('serviceWorker' in navigator) {
@@ -1034,7 +1031,41 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// Expose for onclick handlers
+function startTutorial() {
+  const steps = [
+    { text: 'Tap the logo to open the menu and switch between sections.', target: '#logo-btn' },
+    { text: 'The Dashboard shows your totals and recent activity.', target: null },
+    { text: 'Add firearms, ammo, and range sessions from their tabs.', target: null },
+    { text: 'Everything stays only on this device. Thanks for using Shoot House!', target: null }
+  ];
+  let i = 0;
+
+  const overlay = document.createElement('div');
+  overlay.id = 'tutorial';
+  overlay.innerHTML = `
+    <div class="tutorial-box">
+      <p id="tut-text"></p>
+      <button id="tut-next" class="primary">Next</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  function show() {
+    document.getElementById('tut-text').textContent = steps[i].text;
+    document.getElementById('tut-next').textContent = i === steps.length - 1 ? 'Got it' : 'Next';
+  }
+  show();
+
+  document.getElementById('tut-next').onclick = () => {
+    i++;
+    if (i >= steps.length) {
+      overlay.remove();
+      localStorage.setItem('shootHouseOnboarded', '1');
+    } else {
+      show();
+    }
+  };
+}
 window.deleteFirearm = deleteFirearm;
 window.editFirearm = editFirearm;
 window.editSuppressor = editSuppressor;
