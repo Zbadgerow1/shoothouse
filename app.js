@@ -622,9 +622,9 @@ function renderTraining(container) {
     <div class="card">
       <h3>Training Videos</h3>
       <p style="font-size:0.9rem; color:#aaa; margin-bottom:12px;">Search for technique, drills, or safety videos. Opens on YouTube.</p>
-      <form id="training-form" style="display:flex; gap:8px;">
-        <input name="q" placeholder="e.g. pistol fundamentals, dry fire, reloads..." style="flex:1;">
-        <button type="submit" class="primary">Search</button>
+      <form id="training-form" style="display:flex; gap:8px; align-items:center;">
+        <input name="q" placeholder="e.g. pistol fundamentals, dry fire, reloads..." style="flex:1; margin-bottom:0;">
+        <button type="submit" class="primary" style="width:auto; padding:12px 18px; margin:0;">Search</button>
       </form>
     </div>
     <div id="training-results" class="card placeholder">
