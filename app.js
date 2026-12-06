@@ -44,6 +44,15 @@ function showView(view) {
 
 function renderDashboard(container) {
   const totalAmmo = data.ammo.reduce((sum, a) => sum + (parseInt(a.quantity) || 0), 0);
+  const totalRounds = data.rangeLogs.reduce((sum, log) => sum + (parseInt(log.rounds) || 0), 0);
+  const lowAmmo = data.ammo.filter(a => a.lowThreshold > 0 && a.quantity <= a.lowThreshold);
+  const now = new Date();
+  const thisMonth = data.rangeLogs.filter(log => {
+    const d = new Date(log.date);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  });
+  const monthRounds = thisMonth.reduce((sum, log) => sum + (parseInt(log.rounds) || 0), 0);
+
   const byCaliber = {};
   data.ammo.forEach(a => {
     const cal = a.caliber || 'Other';
