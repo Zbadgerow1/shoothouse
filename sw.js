@@ -1,4 +1,4 @@
-const CACHE = 'shoot-house-v5';
+const CACHE = 'shoot-house-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -6,9 +6,7 @@ const ASSETS = [
   './app.js',
   './manifest.json',
   './logo.jpg',
-  './header-bg.jpg',
-  './empty-armory.jpg',
-  './empty-ammo.jpg'
+  './header-bg.jpg'
 ];
 
 self.addEventListener('install', (e) => {
@@ -21,13 +19,19 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then(keys => 
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-    )
+      Promise.all(keys.map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (e) => {
+  // Network first for JS/CSS so updates show faster
+  if (e.request.url.includes('app.js') || e.request.url.includes('styles.css')) {
+    e.respondWith(
+      fetch(e.request).catch(() => caches.match(e.request))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(res => res || fetch(e.request))
   );
