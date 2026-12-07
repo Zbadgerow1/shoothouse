@@ -1,4 +1,4 @@
-const CACHE = 'shoot-house-v4';
+const CACHE = 'shoot-house-v5';
 const ASSETS = [
   './',
   './index.html',
