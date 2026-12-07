@@ -261,7 +261,6 @@ function renderFirearmList() {
   list.innerHTML = filtered.map(f => `
     <div class="card firearm-card">
       <div class="firearm-top">
-        ${f.photo ? `<img src="${f.photo}" alt="" class="firearm-photo">` : '<div class="firearm-photo placeholder-photo"></div>'}
         <div class="firearm-info">
           <strong>${f.make} ${f.model}</strong>
           <small>${f.caliber}${f.barrel ? ' • ' + f.barrel : ''}</small>
@@ -272,7 +271,7 @@ function renderFirearmList() {
         <button onclick="deleteFirearm('${f.id}')" class="danger">Delete</button>
       </div>
     </div>
-  `).join('') || `<div class="placeholder"><img src="empty-armory.jpg" alt=""><p>${q || cal ? 'No matches.' : 'No firearms yet.<br>Add your first one above.'}</p></div>`;
+  `).join('') || `<div class="placeholder"><p>${q || cal ? 'No matches.' : 'No firearms yet.<br>Add your first one above.'}</p></div>`;
 }
 
 function editFirearm(id) {
@@ -456,7 +455,7 @@ function renderAmmoList() {
         <button onclick="deleteAmmo('${a.id}')" class="danger">Delete</button>
       </div>
     </div>
-  `).join('') || `<div class="placeholder"><img src="empty-ammo.jpg" alt=""><p>${q || cal ? 'No matches.' : 'No ammo lots yet.<br>Add some above.'}</p></div>`;
+  `).join('') || `<div class="placeholder"><p>${q || cal ? 'No matches.' : 'No ammo lots yet.<br>Add some above.'}</p></div>`;
 }
 
 function editAmmo(id) {
